@@ -1,0 +1,106 @@
+# OREN TrainerConfig for the sim (from oren_ros/configs/trainer-ros.yaml).
+# Intrinsics are hard-set for the 320x240 90-deg-hfov depth image
+# (fx=fy=160, cx=160, cy=120); /quad/camera_info is unreliable. Recompute if hfov/res change.
+identifier: oren.trainer_config.TrainerConfig
+seed: 12345
+log_dir: output/oren_logs
+exp_name: erl_quad
+device: cuda
+data:
+    identifier: oren.dataset.data_config.DataConfig
+    dataset_name: ros
+    dataset_args:
+        min_depth: 0.3
+        max_depth: 15.0
+        intrinsics_fx: 160.0
+        intrinsics_fy: 160.0
+        intrinsics_cx: 160.0
+        intrinsics_cy: 120.0
+    # Crop points to the scene box; without it, far returns exceed the octree range
+    # and the CUDA insert kernel hits a device-side assert.
+    apply_bound: true
+    bound_min: [-2, -7, -0.5]
+    bound_max: [12, 7, 3]
+    start_frame: 0
+    end_frame: -1
+# Scene box (quad_world), also the default mesh-extraction bound.
+bound_min: [-2, -7, -0.5]
+bound_max: [12, 7, 3]
+key_frame_set:
+    identifier: oren.key_frame_set.KeyFrameSetConfig
+    insert_method: intersection
+    insert_interval: 50
+    insert_ratio: 0.7
+    frame_selection: multiple_max_set_coverage
+    selection_window_size: 8
+    frame_weight: uniform
+model:
+    identifier: oren.model.SdfNetworkConfig
+    octree_cfg:
+        identifier: oren.octree_config.OctreeConfig
+        resolution: 0.1  # 10 cm leaf voxels for ~1 m obstacles (default 0.7 too coarse)
+        tree_depth: 9    # 0.1*2^9 = 51.2 m extent (±25.6 m); margin over the cropped scene box
+        semi_sparse_depth: 5
+        init_voxel_num: 80000
+        insertion_threshold: 3
+        skip_insertion_if_exists: true
+        residual_feature_dim: 3
+        residual_num_levels: 1
+        gradient_augmentation: true
+        independent_smallest_leaf_vertex: true
+    residual_net_cfg:
+        identifier: oren.residual_net.ResidualNetConfig
+        mlp_activation: LeakyReLU
+        hidden_dims: [32, 32]
+        output_sdf_scale: 0.1
+        input_feature_dim: 1
+criterion:
+    identifier: oren.criterion.CriterionConfig
+    boundary_loss_weight: 100
+    perturbation_loss_weight: 100
+    eikonal_loss_surface_weight: 30
+    eikonal_loss_perturbation_weight: 50
+    eikonal_loss_space_weight: 100
+    projection_loss_weight: 100
+    boundary_loss_prior_weight: 100
+    perturbation_loss_prior_weight: 100
+    eikonal_loss_surface_prior_weight: 30
+    eikonal_loss_perturbation_prior_weight: 50
+    eikonal_loss_space_prior_weight: 100
+    projection_loss_prior_weight: 100
+    boundary_loss_type: L1
+    perturbation_loss_type: L1
+    eikonal_loss_type: L1
+    projection_loss_type: L1
+    perturbation_loss_exp_penalty: 1.0
+    heat_loss_weight: 0.0
+    heat_loss_lambda: 4.0
+    sign_loss_free_weight: 0.0
+    sign_loss_occ_weight: 0.0
+    sign_loss_temperature: 100.0
+num_init_frames: 3
+init_frame_iterations: 10
+num_iterations_per_frame: 1
+num_rays_total: 20480
+extra_surface_sample: false
+frame_downsample: 10
+sample_rays:
+    identifier: oren.utils.sampling.SampleRaysConfig
+    n_stratified: 1
+    n_perturbed: 2
+    depth_min: 0.3
+    depth_max: 15.0
+    surface_margin: 1.44
+    sigma_s: 0.48
+batch_size: 204800
+lr: 0.005
+grad_method: finite_difference
+finite_difference_eps: 0.03
+final_iterations: 0
+save_mesh: true
+mesh_resolution: 0.05
+mesh_iso_value: 0.0
+clean_mesh: true
+ckpt_interval: -1
+profiling: false
+profiling_verbose: false

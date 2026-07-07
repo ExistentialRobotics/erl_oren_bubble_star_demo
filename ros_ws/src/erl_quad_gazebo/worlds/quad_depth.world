@@ -1,0 +1,110 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="quad_world">
+
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Core systems. Sensors uses ogre2 (required for depth/RGBD rendering). -->
+    <plugin filename="ignition-gazebo-physics-system"
+            name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system"
+            name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-user-commands-system"
+            name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-sensors-system"
+            name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Simple obstacles in front of the drone (Fortress has no cone primitive). -->
+    <model name="box_1">
+      <static>true</static>
+      <pose>4 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1 1 1</size></box></geometry>
+          <material><ambient>0.9 0.3 0.3 1</ambient><diffuse>0.9 0.3 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="box_2">
+      <static>true</static>
+      <pose>6 2 0.75 0 0 0.4</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1 1 1.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>1 1 1.5</size></box></geometry>
+          <material><ambient>0.3 0.6 0.9 1</ambient><diffuse>0.3 0.6 0.9 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="cyl_1">
+      <static>true</static>
+      <pose>5 -2 1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.5</radius><length>2</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.5</radius><length>2</length></cylinder></geometry>
+          <material><ambient>0.3 0.8 0.4 1</ambient><diffuse>0.3 0.8 0.4 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="sph_1">
+      <static>true</static>
+      <pose>8 -1 1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><sphere><radius>0.7</radius></sphere></geometry></collision>
+        <visual name="v">
+          <geometry><sphere><radius>0.7</radius></sphere></geometry>
+          <material><ambient>0.9 0.8 0.2 1</ambient><diffuse>0.9 0.8 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Quadrotor (flight/sensor plugins live in the model). Resolved via
+         GZ_SIM_RESOURCE_PATH; instance name defaults to the model name "quad". -->
+    <include>
+      <uri>model://quad_depth</uri>
+      <pose>0 0 0.2 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

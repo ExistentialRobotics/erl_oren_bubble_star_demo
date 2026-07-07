@@ -1,0 +1,66 @@
+[workspace]
+name = "erl_quad_gazebo"
+version = "0.1.0"
+description = "DEMO of OREN + Bubble*"
+authors = ["Jason Stanley<jtstanle@ucsd.edu>"]
+channels = ["robostack-humble", "conda-forge"]
+platforms = ["linux-64"]
+
+[system-requirements]
+cuda = "12"
+libc = { family = "glibc", version = "2.34" }
+
+[dependencies]
+ros-humble-desktop = "*"
+ros-humble-ros-gz = "*"
+ros-humble-ros-gz-sim = "*"
+ros-humble-ros-gz-bridge = "*"
+ros-humble-teleop-twist-keyboard = "*"
+ros-humble-rmw-cyclonedds-cpp = "*"
+colcon-common-extensions = "*"
+numpy = "*"
+pip = "*"
+cmake = "<4"
+
+cuda-version = "12.9.*"
+pytorch-gpu = "*"
+cuda-toolkit = "12.9.*"
+gcc_linux-64 = "13.*"
+gxx_linux-64 = "13.*"
+make = "*"
+ninja = "*"
+pytorch3d = "*"
+torchvision = "*"
+scikit-image = "*"
+scipy = "*"
+trimesh = "*"
+transforms3d = "*"
+pandas = "*"
+matplotlib-base = "*"
+py-opencv = "*"
+"ruamel.yaml" = "*"
+tensorboard = "*"
+tensorboardx = "*"
+tqdm = "*"
+colorama = "*"
+nvidia-ml-py = "*"
+ros-humble-grid-map-msgs = "*"
+
+[activation]
+env = { RMW_IMPLEMENTATION = "rmw_cyclonedds_cpp", MPLBACKEND = "Agg" }
+scripts = ["pixi_activate.sh"]
+
+[pypi-dependencies]
+open3d = "==0.19.0"
+
+[tasks]
+deps = "bash scripts/setup_deps.sh"
+build = { cmd = "colcon build --symlink-install --cmake-args -DPython_EXECUTABLE=$CONDA_PREFIX/bin/python -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python", cwd = "ros_ws", depends-on = ["deps"] }
+sim = "bash -c 'source ros_ws/install/setup.bash && ros2 launch erl_quad_gazebo bringup.launch.py'"
+enable = "bash -c 'source ros_ws/install/setup.bash && ros2 topic pub --once /quad/enable std_msgs/msg/Bool \"{data: true}\"'"
+takeoff = "bash -c 'source ros_ws/install/setup.bash && ros2 topic pub --once /quad/enable std_msgs/msg/Bool \"{data: true}\" && ros2 topic pub -r 10 /quad/cmd_vel geometry_msgs/msg/Twist \"{linear: {z: 0.6}}\"'"
+teleop = "bash -c 'source ros_ws/install/setup.bash && ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/quad/cmd_vel'"
+circle = "bash -c 'source ros_ws/install/setup.bash && ros2 run erl_quad_gazebo circle_flight'"
+sim-circle = "bash -c 'source ros_ws/install/setup.bash && ros2 launch erl_quad_gazebo bringup.launch.py routine:=circle'"
+sim-oren = "bash -c 'source ros_ws/install/setup.bash && ros2 launch erl_quad_gazebo oren_mapping.launch.py num_passes:=1'"
+sim-oren-long = "bash -c 'source ros_ws/install/setup.bash && ros2 launch erl_quad_gazebo oren_mapping.launch.py'"

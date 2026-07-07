@@ -1,0 +1,35 @@
+# ROS params for oren_ros/mapping_node (loaded by oren_mapping.launch.py).
+# modality=depth, use_odom=false -> pose from tf2 (quad_world <- quad/camera_optical).
+# Depth is 32FC1 metres, so depth_scale=1.0.
+
+/**/oren_mapping_node:
+    ros__parameters:
+        trainer_config_path: ""  # required; set by the launch file
+
+        # --- Sensor / pose source ---
+        modality: depth
+        use_odom: false          # false -> tf2 lookup world_frame <- sensor_frame
+        depth_scale: 1.0         # /quad/depth_image is 32FC1 in metres already
+
+        # --- Frame names (used when use_odom=false) ---
+        world_frame: quad_world
+        sensor_frame: quad/camera_optical
+        tf_lookup_timeout_sec: 0.3
+
+        # --- Streaming behavior ---
+        # 0 = never self-shutdown (launch owns shutdown) so /query_sdf stays up
+        # while depth is paused for the planning snapshot.
+        no_data_timeout_sec: 0.0
+        frame_queue_maxsize: 32
+        # 0 = block (no idle keyframe optimization) so training is idle during the query.
+        idle_block_sec: 0.0
+
+        # --- Depth topic + QoS (best_effort matches the ros_gz sensor bridge) ---
+        # /quad/depth_gated: depth_gate forwards depth until the laps, then stops (OREN idles).
+        depth_topic:
+            path: /quad/depth_gated
+            qos_preset: ""
+            qos_history: keep_last
+            qos_depth: 5
+            qos_reliability: best_effort
+            qos_durability: volatile

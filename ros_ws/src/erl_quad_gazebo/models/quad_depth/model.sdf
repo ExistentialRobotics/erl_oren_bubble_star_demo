@@ -1,0 +1,311 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <!-- Stock gz-sim quadrotor (gains from multicopter_velocity_control.sdf),
+       mesh visuals replaced by primitives (offline), plus a front RGBD camera.
+       Interface: /quad/cmd_vel (twist), /quad/enable (arm), /model/quad/odometry. -->
+  <model name="quad">
+
+    <!-- ============================ Links ============================ -->
+    <link name="quad/base_link">
+      <inertial>
+        <mass>1.5</mass>
+        <inertia>
+          <ixx>0.0347563</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.07</iyy><iyz>0</iyz><izz>0.0977</izz>
+        </inertia>
+      </inertial>
+      <collision name="quad/base_link_collision">
+        <geometry><box><size>0.20 0.20 0.06</size></box></geometry>
+      </collision>
+      <visual name="quad/base_link_visual">
+        <geometry><box><size>0.20 0.20 0.06</size></box></geometry>
+        <material><diffuse>0.2 0.2 0.2 1</diffuse><ambient>0.2 0.2 0.2 1</ambient></material>
+      </visual>
+    </link>
+
+    <!-- rotor_0: front-right, ccw -->
+    <link name="quad/rotor_0">
+      <pose>0.13 -0.22 0.023 0 0 0</pose>
+      <inertial>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>9.75e-07</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>4.17041e-05</iyy><iyz>0</iyz><izz>4.26041e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="quad/rotor_0_collision">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+      </collision>
+      <visual name="quad/rotor_0_visual">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+        <material><diffuse>0.9 0.2 0.2 1</diffuse><ambient>0.9 0.2 0.2 1</ambient></material>
+      </visual>
+    </link>
+
+    <!-- rotor_1: rear-left, ccw -->
+    <link name="quad/rotor_1">
+      <pose>-0.13 0.2 0.023 0 0 0</pose>
+      <inertial>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>9.75e-07</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>4.17041e-05</iyy><iyz>0</iyz><izz>4.26041e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="quad/rotor_1_collision">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+      </collision>
+      <visual name="quad/rotor_1_visual">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+        <material><diffuse>0.2 0.2 0.2 1</diffuse><ambient>0.2 0.2 0.2 1</ambient></material>
+      </visual>
+    </link>
+
+    <!-- rotor_2: front-left, cw -->
+    <link name="quad/rotor_2">
+      <pose>0.13 0.22 0.023 0 0 0</pose>
+      <inertial>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>9.75e-07</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>4.17041e-05</iyy><iyz>0</iyz><izz>4.26041e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="quad/rotor_2_collision">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+      </collision>
+      <visual name="quad/rotor_2_visual">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+        <material><diffuse>0.9 0.2 0.2 1</diffuse><ambient>0.9 0.2 0.2 1</ambient></material>
+      </visual>
+    </link>
+
+    <!-- rotor_3: rear-right, cw -->
+    <link name="quad/rotor_3">
+      <pose>-0.13 -0.2 0.023 0 0 0</pose>
+      <inertial>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>9.75e-07</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>4.17041e-05</iyy><iyz>0</iyz><izz>4.26041e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="quad/rotor_3_collision">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+      </collision>
+      <visual name="quad/rotor_3_visual">
+        <geometry><cylinder><length>0.005</length><radius>0.06</radius></cylinder></geometry>
+        <material><diffuse>0.2 0.2 0.2 1</diffuse><ambient>0.2 0.2 0.2 1</ambient></material>
+      </visual>
+    </link>
+
+    <!-- Front-facing (+X) RGBD camera -->
+    <link name="quad/camera_link">
+      <pose>0.2 0 0 0 0 0</pose>
+      <inertial>
+        <mass>0.02</mass>
+        <inertia>
+          <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+        </inertia>
+      </inertial>
+      <visual name="quad/camera_visual">
+        <geometry><box><size>0.03 0.05 0.03</size></box></geometry>
+        <material><diffuse>0.1 0.1 0.1 1</diffuse><ambient>0.1 0.1 0.1 1</ambient></material>
+      </visual>
+      <sensor name="rgbd_camera" type="rgbd_camera">
+        <always_on>1</always_on>
+        <update_rate>10</update_rate>
+        <visualize>true</visualize>
+        <topic>rgbd_camera</topic>
+        <camera>
+          <horizontal_fov>1.5708</horizontal_fov>
+          <image>
+            <width>320</width>
+            <height>240</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>15.0</far>
+          </clip>
+          <optical_frame_id>quad/camera_link</optical_frame_id>
+        </camera>
+      </sensor>
+    </link>
+
+    <!-- ============================ Joints ============================ -->
+    <joint name="quad/rotor_0_joint" type="revolute">
+      <parent>quad/base_link</parent>
+      <child>quad/rotor_0</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
+      </axis>
+    </joint>
+    <joint name="quad/rotor_1_joint" type="revolute">
+      <parent>quad/base_link</parent>
+      <child>quad/rotor_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
+      </axis>
+    </joint>
+    <joint name="quad/rotor_2_joint" type="revolute">
+      <parent>quad/base_link</parent>
+      <child>quad/rotor_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
+      </axis>
+    </joint>
+    <joint name="quad/rotor_3_joint" type="revolute">
+      <parent>quad/base_link</parent>
+      <child>quad/rotor_3</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
+      </axis>
+    </joint>
+    <joint name="quad/camera_joint" type="fixed">
+      <parent>quad/base_link</parent>
+      <child>quad/camera_link</child>
+    </joint>
+
+    <!-- ======================= Motor models ========================= -->
+    <plugin filename="ignition-gazebo-multicopter-motor-model-system"
+            name="ignition::gazebo::systems::MulticopterMotorModel">
+      <robotNamespace>quad</robotNamespace>
+      <jointName>quad/rotor_0_joint</jointName>
+      <linkName>quad/rotor_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>800.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/0</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="ignition-gazebo-multicopter-motor-model-system"
+            name="ignition::gazebo::systems::MulticopterMotorModel">
+      <robotNamespace>quad</robotNamespace>
+      <jointName>quad/rotor_1_joint</jointName>
+      <linkName>quad/rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>800.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/1</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="ignition-gazebo-multicopter-motor-model-system"
+            name="ignition::gazebo::systems::MulticopterMotorModel">
+      <robotNamespace>quad</robotNamespace>
+      <jointName>quad/rotor_2_joint</jointName>
+      <linkName>quad/rotor_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>800.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/2</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="ignition-gazebo-multicopter-motor-model-system"
+            name="ignition::gazebo::systems::MulticopterMotorModel">
+      <robotNamespace>quad</robotNamespace>
+      <jointName>quad/rotor_3_joint</jointName>
+      <linkName>quad/rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>800.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/3</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
+    <!-- ===================== Velocity controller ==================== -->
+    <plugin filename="ignition-gazebo-multicopter-control-system"
+            name="ignition::gazebo::systems::MulticopterVelocityControl">
+      <robotNamespace>quad</robotNamespace>
+      <commandSubTopic>gazebo/command/twist</commandSubTopic>
+      <enableSubTopic>enable</enableSubTopic>
+      <comLinkName>quad/base_link</comLinkName>
+      <velocityGain>2.7 2.7 2.7</velocityGain>
+      <attitudeGain>2 3 0.15</attitudeGain>
+      <angularRateGain>0.4 0.52 0.18</angularRateGain>
+      <maximumLinearAcceleration>3 3 3</maximumLinearAcceleration>
+      <rotorConfiguration>
+        <rotor>
+          <jointName>quad/rotor_0_joint</jointName>
+          <forceConstant>8.54858e-06</forceConstant>
+          <momentConstant>0.016</momentConstant>
+          <direction>1</direction>
+        </rotor>
+        <rotor>
+          <jointName>quad/rotor_1_joint</jointName>
+          <forceConstant>8.54858e-06</forceConstant>
+          <momentConstant>0.016</momentConstant>
+          <direction>1</direction>
+        </rotor>
+        <rotor>
+          <jointName>quad/rotor_2_joint</jointName>
+          <forceConstant>8.54858e-06</forceConstant>
+          <momentConstant>0.016</momentConstant>
+          <direction>-1</direction>
+        </rotor>
+        <rotor>
+          <jointName>quad/rotor_3_joint</jointName>
+          <forceConstant>8.54858e-06</forceConstant>
+          <momentConstant>0.016</momentConstant>
+          <direction>-1</direction>
+        </rotor>
+      </rotorConfiguration>
+    </plugin>
+
+    <!-- ==================== Odometry / pose (TF) ==================== -->
+    <!-- Sole TF/odometry source. Publishes nav_msgs odometry on
+         /model/quad/odometry and the odom->base TF (Pose_V) on /model/quad/pose.
+         The odom frame is named `quad_world` so it is the RViz fixed frame.
+         (A second pose publisher here would give base_link two parents and
+         make the robot flicker in RViz, so there is intentionally only one.) -->
+    <plugin filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+      <odom_frame>quad_world</odom_frame>
+      <robot_base_frame>quad/base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+
+  </model>
+</sdf>

@@ -1,0 +1,9 @@
+[submodule "external/oren"]
+	path = external/oren
+	url = git@github.com:ExistentialRobotics/oren.git
+[submodule "external/erl_bubble_star"]
+	path = external/erl_bubble_star
+	url = https://github.com/ExistentialRobotics/erl_bubble_star_public.git
+[submodule "external/erl_gcopter"]
+	path = external/erl_gcopter
+	url = https://github.com/ExistentialRobotics/erl_gcopter_public.git

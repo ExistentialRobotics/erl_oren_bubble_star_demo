@@ -1,5 +1,7 @@
 # erl_oren_bubble_star_demo
 
+**Project page: <https://existentialrobotics.github.io/erl_oren_bubble_star_demo>**
+
 A ROS 2 Humble + **Gazebo Fortress** quadrotor simulation demonstrating
 **[OREN](https://github.com/ExistentialRobotics/oren)** — online neural Euclidean signed-distance-field
 mapping ([paper](https://arxiv.org/abs/2510.18999)). A quadrotor orbits an obstacle field streaming

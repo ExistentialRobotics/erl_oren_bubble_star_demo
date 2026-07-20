@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Distances to Trajectories: Real-Time SDF Mapping and Distance-Accelerated Motion Planning for UAVs</title>
+  <meta name="description" content="OREN, an online neural Euclidean signed-distance-field mapper, and Bubble*, a distance-accelerated motion planner, co-designed for real-time autonomous UAV flight in cluttered environments.">
+  <meta property="og:title" content="From Distances to Trajectories">
+  <meta property="og:description" content="Real-time SDF mapping (OREN) and distance-accelerated motion planning (Bubble*) for UAVs.">
+  <meta property="og:image" content="static/images/teaser_planning.jpg">
+  <link rel="stylesheet" href="static/css/style.css?v=3">
+</head>
+<body>
+
+<header class="container">
+  <h1 class="title">From Distances to Trajectories: Real-Time Signed Distance Function Mapping and Distance-Accelerated Motion Planning for UAVs</h1>
+
+  <p class="authors">
+    <a href="https://orcid.org/0009-0002-5425-4834">Jason Stanley</a><sup>*1</sup>,
+    <a href="https://orcid.org/0000-0001-8362-3796">Zhirui Dai</a><sup>*1</sup>,
+    <a href="https://orcid.org/0009-0005-7286-9084">Qihao Qian</a><sup>1</sup>,
+    <a href="https://orcid.org/0009-0002-8051-1072">Tzu-Chin Ho</a><sup>1</sup>,
+    <a href="https://orcid.org/0009-0003-0820-7735">Tianxing Fan</a><sup>1</sup>,
+    Siddharth Saha<sup>2</sup>,
+    Christopher Barngrover<sup>2</sup>,
+    <a href="https://orcid.org/0000-0003-1449-2125">Ki Myung Brian Lee</a><sup>1</sup>,
+    <a href="https://orcid.org/0000-0003-0272-7580">Nikolay Atanasov</a><sup>1</sup>
+  </p>
+  <p class="affiliations"><sup>1</sup>UC San Diego &nbsp;·&nbsp; <sup>2</sup>Shield AI</p>
+  <p class="equal-note"><sup>*</sup>Equal contribution</p>
+  <p class="venue-note">Journal article, under review (2026)</p>
+
+  <nav class="buttons">
+    <span class="btn disabled" title="The paper is under review; a public link will be added here.">📄 Paper (coming soon)</span>
+    <span class="btn disabled" title="An arXiv preprint link will be added here.">arXiv (coming soon)</span>
+    <a class="btn" href="https://github.com/ExistentialRobotics/erl_oren_bubble_star_demo">&lt;/&gt; Code</a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section id="abstract" class="abstract">
+    <p><strong>Abstract:</strong> Autonomous flight in cluttered environments requires a robot to build a geometric map of its
+    surroundings and plan safe, dynamically feasible trajectories, all onboard and in real time.
+    Conventional approaches treat mapping and planning as separate stages and often rely on binary
+    occupancy for collision checking. We argue that these two stages should be co-designed around a
+    single representation: a signed distance function (SDF). By encoding distance to the nearest
+    obstacle, an SDF provides richer information for planning and trajectory optimization than
+    occupancy alone. We develop an Octree REsidual Network (OREN) that pairs an explicit octree
+    prior with an implicit neural residual to reconstruct SDFs online from point cloud observations
+    with the efficiency of volumetric methods and the accuracy and differentiability of neural
+    methods. In tandem, we develop Bubble<sup>*</sup>, a search-based planner that exploits the
+    distance information to grow maximal collision-free balls, which we call bubbles, with formal
+    guarantees of termination, completeness, and failure detection. Planning over a graph of
+    bubbles significantly reduces collision checks compared to a grid-based A<sup>*</sup> search
+    and returns a bubble sequence that forms a safe corridor for trajectory optimization. We
+    demonstrate the integrated OREN&ndash;Bubble<sup>*</sup> approach onboard a quadrotor,
+    navigating unseen indoor environments in real time under tight compute constraints. OREN
+    improves SDF estimation by 22% compared to baselines, while Bubble<sup>*</sup> finds
+    trajectories spanning &approx;90&nbsp;m through a cluttered environment in 1&ndash;3&nbsp;sec.,
+    whereas baselines take up to 10&nbsp;sec. in the same environment.</p>
+  </section>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>Mapping and planning are co-designed around one representation: a signed distance function.
+    OREN reconstructs the SDF online from depth observations, and Bubble<sup>*</sup> consumes the
+    distance values directly to accelerate planning; the resulting bubble corridor is handed to a
+    trajectory optimizer for smooth, dynamically feasible flight.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num">22%</div>
+        <div class="desc">better SDF estimation than baseline mappers</div>
+      </div>
+      <div class="stat">
+        <div class="num">1&ndash;3 s</div>
+        <div class="desc">to plan &approx;90 m trajectories where baselines take up to 10 s</div>
+      </div>
+      <div class="stat">
+        <div class="num">Onboard</div>
+        <div class="desc">real-time mapping and planning under tight compute constraints</div>
+      </div>
+    </div>
+
+    <figure>
+      <img src="static/images/teaser_planning.jpg" alt="Reconstructed mesh with SDF slice and bubble corridor">
+      <figcaption>Everything in one view: the mesh reconstructed by OREN, a horizontal slice of the
+      SDF colored by distance to the nearest obstacle, and the Bubble<sup>*</sup> bubble corridor
+      with the planned trajectory threading through the clutter.</figcaption>
+    </figure>
+
+    <h3>Simulation</h3>
+    <!-- Source masters live at imgs/sim-vids/*-web.mp4; these are web-encoded copies. -->
+    <div class="video-grid">
+      <div class="grid-label">Forest</div>
+      <div class="grid-label">Industrial</div>
+      <figure>
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="static/videos/forest_explore.mp4" type="video/mp4">
+        </video>
+        <figcaption>Exploring the forest while OREN maps it online.</figcaption>
+      </figure>
+      <figure>
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="static/videos/industrial_explore.mp4" type="video/mp4">
+        </video>
+        <figcaption>Exploring the industrial environment while OREN maps it online.</figcaption>
+      </figure>
+      <figure>
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="static/videos/forest_traj.mp4" type="video/mp4">
+        </video>
+        <figcaption>Flying a Bubble<sup>*</sup> trajectory through the forest.</figcaption>
+      </figure>
+      <figure>
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="static/videos/industrial_traj.mp4" type="video/mp4">
+        </video>
+        <figcaption>Flying a Bubble<sup>*</sup> trajectory through the industrial environment.</figcaption>
+      </figure>
+    </div>
+    <div class="fig-row">
+      <figure>
+        <img src="static/images/mesh_compare_industrial.jpg" alt="Mesh reconstruction comparison">
+        <figcaption>Reconstruction quality comparison in the industrial environment.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/images/traj_mesh_industrial_bubbles.jpg" alt="Trajectory and bubbles through reconstructed environment">
+        <figcaption>Planned trajectory and bubble corridor through the reconstructed environment.</figcaption>
+      </figure>
+    </div>
+    <h3>Real-World Flight</h3>
+    <!-- Pane flex values match the media aspect ratios (16:9 video, 1.494 image)
+         so both render at the same height while filling the page width. -->
+    <div class="split-view">
+      <figure class="pane-video">
+        <video autoplay loop muted playsinline preload="auto">
+          <source src="static/videos/mapping_run.mp4" type="video/mp4">
+        </video>
+        <figcaption>Onboard mapping run: OREN builds the SDF online during flight.</figcaption>
+      </figure>
+      <figure class="pane-image">
+        <img src="static/images/real_traj.jpg" alt="Mesh from the mapping run with bubble corridor and trajectory">
+        <figcaption>The map created from the mapping run, with a Bubble<sup>*</sup> corridor and planned trajectory.</figcaption>
+      </figure>
+    </div>
+    <div class="fig-row">
+      <figure>
+        <img src="static/images/quad_hover.jpg" alt="Quadrotor platform in flight">
+      </figure>
+      <figure>
+        <img src="static/images/combined_traj_flight.jpg" alt="Real-world flight trajectories">
+      </figure>
+    </div>
+    <figure>
+      <img src="static/images/routes_combined.jpg" alt="Planned routes across real-world runs">
+      <figcaption>Planned routes over the online-built SDF across real-world runs.</figcaption>
+    </figure>
+  </section>
+
+  <section id="oren">
+    <h2>OREN: Octree Residual Network</h2>
+    <p>OREN pairs an explicit octree prior with an implicit neural residual. The octree gives the
+    efficiency and incremental updates of volumetric mapping; the neural residual restores the
+    accuracy and differentiability of implicit neural SDFs. Together they reconstruct Euclidean
+    signed distance fields online from point clouds.</p>
+    <figure>
+      <img src="static/images/system_diagram.png" alt="System overview diagram">
+      <figcaption>Depth and pose stream into OREN, which maintains an online SDF;
+      Bubble<sup>*</sup> plans over the SDF and trajectory optimization runs inside the bubble corridor.</figcaption>
+    </figure>
+  </section>
+
+  <section id="bubble-star">
+    <h2>Bubble<sup>*</sup>: Distance-Accelerated Planning</h2>
+    <p>Bubble<sup>*</sup> grows maximal collision-free balls (bubbles) directly from the SDF and
+    searches over a graph of bubbles instead of a dense grid, with formal guarantees of
+    termination, completeness, and failure detection. This drastically reduces collision checks
+    compared to grid-based A<sup>*</sup>, and the resulting bubble sequence doubles as a safe
+    corridor for trajectory optimization.</p>
+    <div class="fig-row">
+      <figure>
+        <img src="static/images/bubble_star_successors.png" alt="Bubble* successor generation">
+        <figcaption>Successor generation: new bubbles are grown on the frontier of the current one.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/images/Example2D.png" alt="Bubble* search in a 2D environment">
+        <figcaption>Bubble<sup>*</sup> search in a 2D environment: few bubbles cover the path.</figcaption>
+      </figure>
+    </div>
+    <h3>Try It</h3>
+    <div class="demo-embed">
+      <iframe src="bubble-star-demo/index.html" title="Interactive Bubble* pathfinding demo" loading="lazy"></iframe>
+    </div>
+    <p class="caption">Draw obstacles on the grid, drag the start and goal nodes, and press
+      Start Search — or switch algorithms to compare Bubble<sup>*</sup> against A<sup>*</sup> and
+      others. <a href="bubble-star-demo/" target="_blank" rel="noopener">Open the demo full
+      screen&nbsp;↗</a></p>
+  </section>
+
+  <section id="demo">
+    <h2>Gazebo Demo</h2>
+    <p>This repository is a self-contained ROS&nbsp;2 + Gazebo simulation of the full approach:
+    a quadrotor orbits an obstacle field streaming depth images, OREN fuses depth and pose into an
+    SDF online, and the quad then plans with Bubble<sup>*</sup>, optimizes trajectories with
+    erl_gcopter through the bubble corridors, and flies them. Everything (ROS&nbsp;2, Gazebo,
+    PyTorch/CUDA) is provisioned by <a href="https://pixi.sh">pixi</a>.</p>
+    <figure>
+      <!-- Source master lives at imgs/demo_video.mp4; this is the web-encoded copy. -->
+      <video controls preload="metadata" poster="static/images/gazebo_demo_poster.jpg">
+        <source src="static/videos/gazebo_demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>The demo in action: the quad orbits the obstacle field while OREN maps, then plans
+      and flies trajectories over the learned SDF.</figcaption>
+    </figure>
+    <figure>
+      <img src="static/images/example_mesh.jpg" alt="Mesh reconstructed online by OREN">
+      <figcaption>Mesh extracted from the SDF that OREN reconstructs online from the demo's depth stream.</figcaption>
+    </figure>
+    <p>See the <a href="https://github.com/ExistentialRobotics/erl_oren_bubble_star_demo#readme">README</a>
+    for requirements and instructions on running the demo.</p>
+  </section>
+
+  <section id="related-papers">
+    <h2>Related Papers</h2>
+    <div class="links-grid">
+      <a class="link-card" href="https://arxiv.org/abs/2510.18999">
+        <span class="name">OREN</span><br>
+        <span class="detail">Octree Residual Network for Real-Time Euclidean Signed Distance Mapping. IROS 2026.</span>
+      </a>
+      <a class="link-card" href="https://arxiv.org/abs/2408.13377">
+        <span class="name">Safe Bubble Cover</span><br>
+        <span class="detail">Safe Bubble Cover for Motion Planning on Distance Fields — the foundation Bubble<sup>*</sup> builds on.</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="code">
+    <h2>Code</h2>
+    <div class="links-grid">
+      <a class="link-card" href="https://github.com/ExistentialRobotics/oren">
+        <span class="name">OREN code</span><br>
+        <span class="detail">Online neural Euclidean SDF mapping.</span>
+      </a>
+      <a class="link-card" href="https://github.com/ExistentialRobotics/erl_bubble_star_public">
+        <span class="name">Bubble<sup>*</sup> code</span><br>
+        <span class="detail">Distance-accelerated search-based planner.</span>
+      </a>
+      <a class="link-card" href="https://github.com/ExistentialRobotics/erl_gcopter_public">
+        <span class="name">erl_gcopter code</span><br>
+        <span class="detail">Trajectory optimization through bubble corridors.</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="acknowledgements">
+    <h2>Acknowledgements</h2>
+    <p>We gratefully acknowledge support from ARL DCIST CRA W911NF-17-2-0181 (N. Atanasov, Z. Dai),
+       a research gift fund established by Shield AI (J. Stanley),
+       and the Ministry of Trade, Industry and Energy (MOTIE), Korea, under the Strategic Technology
+       Development Program, supervised by Korea Institute for Advancement of Technology
+       (KIAT) [Grant No. P0026052] (K.M.B. Lee).
+    </p>
+  </section>
+
+  <section id="bibtex">
+    <h2>BibTeX</h2>
+    <p>A citation entry for this paper is <strong>coming soon</strong>, together with the arXiv
+    version. In the meantime, you can cite the OREN component paper:</p>
+<pre><code>@inproceedings{dai2026oren,
+  title     = {{OREN}: Octree Residual Network for Real-Time {Euclidean} Signed Distance Mapping},
+  author    = {Dai, Zhirui and Qian, Qihao and Fan, Tianxing and Atanasov, Nikolay},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  year      = {2026}
+}</code></pre>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p><a href="https://existentialrobotics.org">Existential Robotics Laboratory</a>, UC San Diego
+    &nbsp;·&nbsp; Code released under the <a href="https://github.com/ExistentialRobotics/erl_oren_bubble_star_demo/blob/main/LICENSE">MIT License</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

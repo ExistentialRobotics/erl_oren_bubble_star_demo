@@ -31,8 +31,8 @@
   <p class="venue-note">Journal article, under review (2026)</p>
 
   <nav class="buttons">
-    <span class="btn disabled" title="The paper is under review; a public link will be added here.">📄 Paper (coming soon)</span>
-    <span class="btn disabled" title="An arXiv preprint link will be added here.">arXiv (coming soon)</span>
+    <a class="btn" href="https://arxiv.org/pdf/2607.19306">📄 Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2607.19306">arXiv</a>
     <a class="btn" href="https://github.com/ExistentialRobotics/erl_oren_bubble_star_demo">&lt;/&gt; Code</a>
     <a class="btn" href="#bibtex">BibTeX</a>
   </nav>
@@ -195,7 +195,7 @@
       <iframe src="bubble-star-demo/index.html" title="Interactive Bubble* pathfinding demo" loading="lazy"></iframe>
     </div>
     <p class="caption">Draw obstacles on the grid, drag the start and goal nodes, and press
-      Start Search — or switch algorithms to compare Bubble<sup>*</sup> against A<sup>*</sup> and
+      Start Search - or switch algorithms to compare Bubble<sup>*</sup> against A<sup>*</sup> and
       others. <a href="bubble-star-demo/" target="_blank" rel="noopener">Open the demo full
       screen&nbsp;↗</a></p>
   </section>
@@ -232,7 +232,7 @@
       </a>
       <a class="link-card" href="https://arxiv.org/abs/2408.13377">
         <span class="name">Safe Bubble Cover</span><br>
-        <span class="detail">Safe Bubble Cover for Motion Planning on Distance Fields — the foundation Bubble<sup>*</sup> builds on.</span>
+        <span class="detail">Safe Bubble Cover for Motion Planning on Distance Fields</span>
       </a>
     </div>
   </section>
@@ -267,8 +267,14 @@
 
   <section id="bibtex">
     <h2>BibTeX</h2>
-    <p>A citation entry for this paper is <strong>coming soon</strong>, together with the arXiv
-    version. In the meantime, you can cite the OREN component paper:</p>
+    <p>If you find this work useful, please cite our paper:</p>
+<pre><code>@article{stanley2026distances,
+  title     = {From Distances to Trajectories: Real-Time Signed Distance Function Mapping and Distance-Accelerated Motion Planning for {UAVs}},
+  author    = {Stanley, Jason and Dai, Zhirui and Qian, Qihao and Ho, Tzu-Chin and Fan, Tianxing and Saha, Siddharth and Barngrover, Christopher and Lee, Ki Myung Brian and Atanasov, Nikolay},
+  journal   = {arXiv preprint arXiv:2607.19306},
+  year      = {2026}
+}</code></pre>
+    <p>You can also cite the OREN component paper:</p>
 <pre><code>@inproceedings{dai2026oren,
   title     = {{OREN}: Octree Residual Network for Real-Time {Euclidean} Signed Distance Mapping},
   author    = {Dai, Zhirui and Qian, Qihao and Fan, Tianxing and Atanasov, Nikolay},
